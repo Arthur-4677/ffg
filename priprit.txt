@@ -1,0 +1,87 @@
+-- Criar a tela
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+
+-- Criar o frame principal
+local MainFrame = Instance.new("Frame")
+MainFrame.Parent = ScreenGui
+MainFrame.Size = UDim2.new(0, 300, 0, 200)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+
+-- Criar título
+local Title = Instance.new("TextLabel")
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, -40, 0, 30)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.Text = "Tu do Reis"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextScaled = true
+Title.BackgroundTransparency = 1
+
+-- Botão de minimizar
+local MinimizeButton = Instance.new("TextButton")
+MinimizeButton.Parent = MainFrame
+MinimizeButton.Size = UDim2.new(0, 30, 0, 30)
+MinimizeButton.Position = UDim2.new(1, -35, 0, 0)
+MinimizeButton.Text = "-"
+MinimizeButton.TextScaled = true
+MinimizeButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- Frame para botões/scripts
+local ContentFrame = Instance.new("Frame")
+ContentFrame.Parent = MainFrame
+ContentFrame.Size = UDim2.new(1, -20, 1, -40)
+ContentFrame.Position = UDim2.new(0, 10, 0, 35)
+ContentFrame.BackgroundTransparency = 1
+
+-- Lista de scripts
+local scripts = {
+    {name = "Speed Hack", func = function()
+        game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 50
+    end},
+    {name = "Jump Boost", func = function()
+        game.Players.LocalPlayer.Character.Humanoid.JumpPower = 150
+    end},
+    {name = "Flying (Lançar Todos)", func = function()
+        for _, player in pairs(game.Players:GetPlayers()) do
+            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                local hrp = player.Character.HumanoidRootPart
+                local bv = Instance.new("BodyVelocity")
+                bv.Velocity = Vector3.new(0, 200, 0) -- Força para cima
+                bv.MaxForce = Vector3.new(100000, 100000, 100000)
+                bv.Parent = hrp
+                game:GetService("Debris"):AddItem(bv, 0.5) -- Remove depois de 0.5s
+            end
+        end
+    end}
+}
+
+-- Criar botões para cada script
+for i, data in ipairs(scripts) do
+    local button = Instance.new("TextButton")
+    button.Parent = ContentFrame
+    button.Size = UDim2.new(1, 0, 0, 30)
+    button.Position = UDim2.new(0, 0, 0, (i - 1) * 35)
+    button.Text = data.name
+    button.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+    button.MouseButton1Click:Connect(data.func)
+end
+
+-- Função de minimizar o hub inteiro
+local minimized = false
+MinimizeButton.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        MainFrame.Size = UDim2.new(0, 300, 0, 30) -- só título
+        ContentFrame.Visible = false
+        MinimizeButton.Text = "+"
+    else
+        MainFrame.Size = UDim2.new(0, 300, 0, 200) -- tamanho original
+        ContentFrame.Visible = true
+        MinimizeButton.Text = "-"
+    end
+end)
